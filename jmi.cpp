@@ -180,9 +180,7 @@ string to_string(jstring s, JNIEnv* env)
 {
     if (!(env = getEnv(env)))
         return {};
-    const auto result = to_string_impl(s, env);
-    env->DeleteLocalRef(s);
-    return result;
+    return to_string_impl(s, env);
 }
 
 string to_string(LocalRef&& s, JNIEnv* env)
@@ -495,8 +493,8 @@ template<> void from_jarray(JNIEnv* env, const jvalue& v, char* t, size_t N)
 template<> void from_jarray(JNIEnv* env, const jvalue& v, string* t, size_t N)
 {
     for (jsize i = 0; i < N; ++i) {
-        auto s = env->GetObjectArrayElement(static_cast<jobjectArray>(v.l), i);
-        *(t + i) = to_string((jstring)s); // local ref is deleted by to_string
+        LocalRef s{env->GetObjectArrayElement(static_cast<jobjectArray>(v.l), i), env};
+        *(t + i) = to_string(std::move(s), env);
     }
 }
 

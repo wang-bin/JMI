@@ -45,7 +45,7 @@ using namespace std;
 JavaVM* javaVM(JavaVM *vm = nullptr, jint version = JNI_VERSION_1_4);
 // If env is non-null, return it; otherwise resolve via GetEnv/Attach.
 [[nodiscard]] JNIEnv *getEnv(JNIEnv* env = nullptr);
-// to_string: local ref is deleted internally
+// to_string(jstring) does not delete the local ref; use it for borrowed refs such as JNI arguments. To consume a newly created local ref, use to_string(LocalRef&&).
 [[nodiscard]] string to_string(jstring s, JNIEnv* env = nullptr);
 // You have to call DeleteLocalRef() manually for the returned jstring
 [[nodiscard]] jstring from_string(const string& s, JNIEnv* env = nullptr);

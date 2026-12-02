@@ -385,7 +385,9 @@ void test()
     TEST(raw_str);
     auto jv_str = jmi::detail::to_jvalue(raw_str, env);
     TEST(jv_str.l == raw_str);
+    TEST(jmi::to_string(raw_str, env) == "jmi");
     env->DeleteLocalRef(raw_str);
+    TEST(jmi::to_string(LocalRef{jmi::from_string("owned", env), env}, env) == "owned");
     jintArray raw_arr = env->NewIntArray(2);
     TEST(raw_arr);
     auto jv_arr = jmi::detail::to_jvalue(raw_arr, env);
@@ -641,8 +643,10 @@ jint JNICALL JNI_OnLoad(JavaVM* vm, void* reserved)
     return JNI_VERSION_1_4;
 }
 
-JNIEXPORT void JNICALL Java_JMITest_nativeTest(JNIEnv *env , jobject thiz)
+JNIEXPORT void JNICALL Java_JMITest_nativeTest(JNIEnv *env , jobject thiz, jstring text)
 {
+	TEST(jmi::to_string(text, env) == "JNI argument");
+	TEST(env->GetStringLength(text) == 12);
 	run();
 	exit(0); // why block if run async test and use pthread tls?
 }

@@ -114,7 +114,8 @@ The slot is shared by all JMI objects on one thread within one linked JMI instan
 
 - `JObject` stores a **global** ref (`NewGlobalRef` / `DeleteGlobalRef`). Copying a `JObject` creates another global ref; returning one from a call is heavier than keeping a short-lived local ref.
 - `jmi::LocalRef` deletes its local ref on destruction and must be destroyed on the creating thread.
-- `to_string(jstring)` deletes the passed local ref; `from_string` / `android::application()` return local refs on the current thread that you must manage (or wrap in `LocalRef`).
+- `to_string(jstring)` borrows the reference and leaves its lifetime unchanged. Pass JNI native method arguments directly to this overload.
+- `from_string()` and `android::application()` return local refs on the current thread. Manage them with `LocalRef` or release them with `DeleteLocalRef()` when finished. For a string owned by a `LocalRef`, `to_string(LocalRef&&)` reads the string and the wrapper releases the reference on destruction.
 
 ## Field API
 

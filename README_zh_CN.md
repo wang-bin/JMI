@@ -114,7 +114,8 @@ TODO：待项目支持的 C++ 基线包含 C++23 后，考虑让方法调用和�
 
 - `JObject` 存的是 **global** ref（`NewGlobalRef` / `DeleteGlobalRef`）。复制 `JObject` 会创建另一个 global ref；从 call 返回 `JObject` 比短命 local ref 更重。
 - `jmi::LocalRef` 析构时删除 local ref，且必须在创建它的线程析构。
-- `to_string(jstring)` 会删掉传入的 local ref；`from_string` / `android::application()` 返回当前线程的 local ref，需自行管理（或包进 `LocalRef`）。
+- `to_string(jstring)` 只借用传入的引用，不改变其生命周期。JNI native 方法收到的 `jstring` 参数可直接传给此重载。
+- `from_string()` 和 `android::application()` 返回当前线程的局部引用。可用 `LocalRef` 管理，或在用完后调用 `DeleteLocalRef()`。对于由 `LocalRef` 持有的字符串，`to_string(LocalRef&&)` 负责读取字符串，局部引用由 `LocalRef` 析构时释放。
 
 ## Field 接口
 

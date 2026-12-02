@@ -5,9 +5,9 @@ public class JMITest {
         System.loadLibrary("JMITest");
     }
 
-    private native void nativeTest();
+    private native void nativeTest(String text);
     public static void main(String[] args) {
-        new JMITest().nativeTest();  // invoke the native method
+        new JMITest().nativeTest("JNI argument");
     }
 
     public static void resetStatic() {
